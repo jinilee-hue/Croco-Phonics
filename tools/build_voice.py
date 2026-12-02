@@ -56,6 +56,9 @@ TAKE_OF = {'k:chomp': 2, 'k:tut6': 2, 'w:sip': 1}
 # a different input for the TTS where the word as written comes out wrong (key → text it reads; scratch pick_word.py):
 #   pit → "cut" / "P-P-P…", paint → "pink", sip → a second sound after the word
 TEXT_OF = {'w:pit': 'Pit.', 'w:paint': 'Paint', 'w:sip': 'Sip'}
+# Korean lines the voice reads a little differently from the bubble (2026-12-02, the SunHi HD voice): '함정 단어야!' was heard
+# '한정 단어야' (whisper small and medium); with '~' it is heard '함정'
+KO_READ = {'tut6': '앗! 함정 단어야~'}
 T_INS = ['Speak like a cheerful, energetic 7-year-old boy: bright and excited.',
          'Speak like a cheerful, energetic 7-year-old boy, bright and excited, clearly.',
          'Like a cheerful, energetic 7-year-old boy: bright, excited and clear.']
@@ -272,7 +275,7 @@ if ENGINE == 'phonics-api':
     import tts_voice  # noqa: E402
     import tutor_takes  # noqa: E402
     jobs = ([(f'w:{w}', w, 'en') for w in dict.fromkeys(tts_words + NEED_VOICE)]
-            + [(f't:{k}', t, 'en') for k, t in NEW.items()] + [(f'k:{k}', t, 'ko') for k, t in NEW_KO.items()])
+            + [(f't:{k}', t, 'en') for k, t in NEW.items()] + [(f'k:{k}', KO_READ.get(k, t), 'ko') for k, t in NEW_KO.items()])
     got, never = tutor_takes.best(jobs)
     if never:
         print('never heard right (kept take 1 — check by ear):', never)
