@@ -55,6 +55,7 @@
   const G = { screen: 'title', token: 0, busy: true, target: null, nextTarget: null, winner: null, lastTarget: null, teeth: [], pressed: new Set(), turn: 0, starter: 0, got: [[], []], idle: null, said: new Set(), level: 0, bootHowto: null, wins: {},
     jumpTold: false,          // the JUMP guide was shown in this round (once per round/level, on the first quiet turn)
     stat: null,               // this round's say turns: said / missed / jumped / skipped, cards lost on the trap, + its start time (progress record)
+    praise: { n: [0, 0], run: [0, 0] },   // each player's words said right this round / run in a row: when praise is said (praiseOk)
     last: null,               // the finished round's stat + each player's cards (cards: [p1, p2])
     step: 1, poor: 0,         // the game step inside the lesson (STEPS, 1…3) + poor rounds in a row there
     plan: null };             // the result's next game { level, step, up: 'step' | 'lesson' | '', verdict } (planNext)
@@ -410,6 +411,17 @@
     await say('w:' + word, 700);
     if (card) setTimeout(() => card.classList.remove('say-w'), 250);
   }
+  /* praise lines (user 2026-12-02, every phonics game: "게임 중간에 독려를 너무 많이 하는것도 학습에 방해가 되는거 같아"):
+     a word said right gets "Great reading!" / "Yes! You did it!" only on that player's first one in the round and when
+     their run of words said right reaches 3 (then it counts from 0 again). A missed word (2 wrong tries, no answer,
+     JUMP) breaks the run; a turn that couldn't be judged leaves it as it is. Every success keeps its sound, ✓ and stars;
+     the result's praise stays. Per player, from 0 at each round (startRound). */
+  function praiseOk(p) {
+    const P = G.praise;
+    P.n[p]++;
+    if (++P.run[p] >= 3) { P.run[p] = 0; return true; }
+    return P.n[p] === 1;
+  }
 
   // ── round setup ──────────────────────────────────────────────────────────────────────────────────────
   function setTargetCard(word) {
@@ -440,7 +452,8 @@
     G.got = [[], []];
     renderStack(0); renderStack(1);
     G.stat = { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
-    G.jumpTold = false;                                // a round (판) at this level: the JUMP guide may show once again
+    G.praise = { n: [0, 0], run: [0, 0] };            // praise counts from 0 each round (praiseOk)
+    G.jumpTold = false;                               // a round (판) at this level: the JUMP guide may show once again
     if (PP) PP.setLevel(GAME_ID, G.level + 1);         // the level reached: the title offers to continue from it
     G.plan = null;
     store(STEP_KEY, { lesson: G.level + 1, step: G.step, poor: G.poor });   // … and the step played in it
@@ -581,7 +594,7 @@
     card.classList.add('busy');
     await sayWord(word, card, tok);
     if (tok !== G.token) return;
-    const said = await sayIt(word, card, tok);
+    const said = await sayIt(word, card, tok, p);
     if (tok !== G.token) return;
     card.classList.remove('busy');
     if (!said) {
@@ -716,7 +729,7 @@
     } finally { clearTimeout(t1); clearTimeout(t2); h.classList.remove('show', 'on-jump'); jb.classList.remove('poke'); }
   }
 
-  async function sayIt(word, card, tok) {
+  async function sayIt(word, card, tok, p) {
     const mic = placeMic(), jb = placeJump(card);
     const live = () => tok === G.token && !S.jumped;
     let out = 'missed';                                       // said | missed (wrong ×2, quiet) | skipped (can't judge) | jumped
@@ -765,7 +778,8 @@
             A.sfxPlay('great');
             const r = card.getBoundingClientRect();
             FX.burst(r.left + r.width / 2, r.top + r.height / 2, { kind: 'stars', n: 22 });
-            await say(['t:great2', 't:great3'][rand(2)], 500);
+            const line = ['t:great2', 't:great3'][rand(2)];              // picked every time: the same random draws
+            if (praiseOk(p)) await say(line, 500); else await sleep(500);   // the ✓ and stars keep their beat
             return true;
           }
           if (v === null) { out = 'skipped'; return false; }                 // the server failed: can't judge
@@ -786,6 +800,7 @@
     } finally {
       if (S.jumped) out = 'jumped';
       if (tok === G.token && G.stat) G.stat[out]++;
+      if (tok === G.token && (out === 'missed' || out === 'jumped')) G.praise.run[p] = 0;   // a miss breaks the run
       S.on = false;
       if (S.cut) S.cut();
       jb.classList.remove('show', 'poke');
