@@ -408,6 +408,11 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 .bubble[data-tail="t"]::before { top: calc(var(--u) * -2.6); left: 50%; transform: translateX(-50%); border-width: 0 calc(var(--u) * 1.5) calc(var(--u) * 2.4); border-color: transparent transparent var(--bd); }
 .bubble[data-tail="t"]::after { top: calc(var(--u) * -1.55); left: 50%; transform: translateX(-50%); border-width: 0 calc(var(--u) * 1.05) calc(var(--u) * 1.7); border-color: transparent transparent #fffaf2; }
 .bubble[data-tail="b"]::after { bottom: calc(var(--u) * -1.55); left: 50%; transform: translateX(-50%); border-width: calc(var(--u) * 1.7) calc(var(--u) * 1.05) 0; border-color: #fffaf2 transparent transparent; }
+/* the bubble is off screen (user 2026-12-02 "말풍선 필요없으면 빼" — the croc explains by voice, like Ring Ding Dong's bell):
+   its words stay for screen readers only (aria-live). Delete this rule to bring the bubble back. */
+#bubble, #bubble.show { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; border: 0 !important; box-shadow: none !important; }
+#bubble::before, #bubble::after { display: none !important; }
 /* text only (user: "건너뛰기 skip 뒤에 >> 화살표는 삭제해"), even padding left and right; black like the bubble text (user:
    "건너뛰기 컬러도 검은색으로 해줘") */
 .skip { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 3.4); z-index: 41; display: flex; align-items: center;
