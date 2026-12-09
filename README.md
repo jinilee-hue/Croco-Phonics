@@ -36,7 +36,7 @@
    그 뒤 카드가 **더 많은 사람이 이긴다**. 같으면 무승부: 둘 다 왕관·승리 칩 +1, 배너는 "It's a Tie!"(구운 그림 없이 같은 띠에 글자).
    다음 판은 물린 사람이 먼저.
    덥석 뒤 입에서 튀어나온 큰 카드로 **걸린 단어의 음가와 단어를 한 번 더 읽어 준다**(글자·단어가 차례로 통통) → 결과 화면.
-5. 결과 화면: **Play Again**(같은 단계, 새 지시 단어) + **잘한 판에만** **Next Level →** — 레슨마다 난이도 3단계(2026-11-22, phonics-kit '공통 규칙: 레벨'):
+5. 결과 화면: **Play Again**(같은 단계, 새 지시 단어 — 다시하기 화살표만 있는 주황 원형 버튼, 2026-12-02) + **잘한 판에만** **Next Level →** — 레슨마다 난이도 3단계(2026-11-22, phonics-kit '공통 규칙: 레벨'):
    - 단계 = 함정 이빨 1 · 2 · 3개(이빨은 10개 그대로). 2단계부터 처음 누른 이빨은 물지 않는다(함정이면 아직 안 누른 안전한 이빨과 몰래 바꿈).
    - 단계는 화면에 표시하지 않고 말로만 알린다(2026-11-23): 2·3단계 판 시작에 "Watch out! Two/Three trap teeth!" · "조심해! 함정 이빨이 두/세 개야!" (`t:trap2/3`, `k:trap2/3`).
    - 잘한 판 = 둘이 합쳐 3단어 이상 맞게 말하고 놓친 단어 1개 이하(틀림 2번·무응답·JUMP = 놓침, 판정 불가는 안 셈).
@@ -74,6 +74,7 @@
   (매직블록과 같음: 뒤로 가기, 혼자 열린 탭이면 닫기, 안 되면 처음부터).
 - 설명 순서: 인사 → 지시 단어 카드(위 가운데에 크게 → 게임 때와 같은 자리로) → 번갈아 누르기(장갑 손이 이빨을 누름) → 카드가 나오면
   말하기 → 지시 단어 이빨이면 보라색 + 덥석 → "Ready? Let's play!".
+- START 버튼은 Eye Catch의 START GAME 그림(`assets/img/start.webp`, 빛이 지나감 — 2026-12-02). 폰 가로는 Eye Catch 폰과 같은 183×64.
 - 설명 화면은 단순하게: 악어·지시 단어 카드만 남기고 로고·START·장식·플레이어는 숨긴다.
 - 악어 등장: 로딩이 끝나면 반 바퀴 돌며 커지고(튀지 않음) 입을 벌린다.
 - 주소 옵션: `?nohowto` = 설명 없이 바로 타이틀(QA 스크립트용), `?target=map` = 지시 단어 고정(QA).
@@ -96,28 +97,30 @@
 - 말해 보기 마이크는 화면 가운데, 악어 아래턱(앞니 아래 빨간 입술)에 겹쳐 나온다(`placeMic` → `jawScreen`).
 
 ## 레벨과 단어 (`tools/build_words.py` → `js/words.js`)
-| 레벨 | 레슨 | 단어 |
+레벨 2–10은 2026-12-08부터 **콘스텔라 레슨팩**(`Phonics/공통자료/<tb_id>-lesson-pack/`)에서 가져온다 — 사용자: "이미지 및 음가는 콘스텔라에서".
+단어 목록은 공용 표 `phonics-kit/tools/lessons.py`의 `lesson(n).targets`(팩에 그림과 공식 녹음이 둘 다 있고 그 레슨 소리를 가진 단어) 그대로.
+
+| 레벨 | 레슨 (팩) | 단어 |
 |---|---|---|
-| 1 | L1 Mm (p.9–20) | man, map, meat, milk, mirror, mitt, monkey, moon, mop, mouse, mug, mushroom |
-| 2 | L2 Short a (p.21–34) | ant, apple, bag, cap, cat, fan, hat, van |
-| 3 | L3 Ss (p.35–48) | seal, see, seven, sink, sip, sock, soup, spoon, sun |
-| 4 | L4 Tt (p.49–62) | tail, ten, tent, tie, toe, toy, turkey, turtle |
-| 5 | L5 Pp (p.63–76) | paint, pencil, pie, pillow, pop, popcorn, pot |
-| 6 | L6 Nn (p.79–90) | nail, nap, nest, net, nose, nut |
-| 7 | L7 Short i (p.91–102) | big, fish, ink, pin, pit, sit |
-| 8 | L8 Cc (p.103–114) | cake, cap, cat, comb, cook, cow, cup |
-| 9 | L9 Ff (p.115–126) | face, fan, fat, feel, fire, fish, fit, foot, fork, four |
-| 10 | L10 Dd (p.127–138) | dig, dip, dirt, dog, doll, door, dry, duck |
-- 출처: SAD·FPR 단어 연구 자료집 `~/dev/sadfpr-studio/data/b2_book_FPRK.json` — 각 레슨 쪽에 나오는 단어 중 그 레슨 소리를 가진 것
-  (자음 레슨은 그 글자로 시작, 짧은 모음 레슨은 그 모음으로 시작하거나 c-a-t처럼 가운데 짧은 모음, sh·ch·th 등 이중자음과 c/g 연음은 제외).
-- 그림카드(공식 FPR K 그림)와 아이 목소리 음성이 둘 다 있는 단어만 쓴다. 기능어(my, in, it, no …)는 뺀다.
-- 카드 그림 = 공통 그림(파닉스 공통 규칙): lesson pack 그림, 없으면 `공통이미지자료/FPR K_U1,2 대표이미지`(76단어; toy만 기존 그림) —
-  `uv run --with pillow --with numpy python tools/rep_cards.py` → `tools/card_boxes.py`. 레벨의 단어 구성은 바꾸지 않는다.
-- 기대 소리열(단어 확인용): `python3 tools/build_phonemes.py` → `js/phonemes.js`(서버 G2P).
-  공식 그림카드는 있는데 음성이 없던 단어(sip, toy, paint, pit, cook, face, feel, dirt, dry)는 회사 TTS가 같은 목소리로 읽었다
-  (`words.js` `needVoice` → `build_voice.py` → `build_words.py` 다시 → `build_voice.py` 다시).
-- 레슨 11 이후는 공식 그림카드·음성이 아직 없어 레벨이 아니다(스크립트 출력에 레슨마다 빠진 이유가 나온다). 그림과 음성이 생기면 다시 실행.
-- 레벨 1 = 레슨팩 FP.K.U1L1의 m단어 18개(스크립트가 확인): mail man map mask mat match meat mice milk mirror mitt monkey moon mop mouse mouth mug mushroom.
+| 1 | L1 Mm (FP.K.U1L1) | mail man map mask mat match meat mice milk mirror mitt monkey moon mop mouse mouth mug mushroom (그대로) |
+| 2 | L2 Short a (FP.K.U1L2) | ant apple ax bag bat cab can cap cat fan hat jam pan van |
+| 3 | L3 Ss (FP.K.U1L3) | saw seal see sink sip soap sock soup spoon sun |
+| 4 | L4 Tt (FP.K.U1L4) | table tail ten tent tie tiger toast toe toy tub turkey turtle |
+| 5 | L5 Pp (FP.K.U1L5) | paint pat peach pencil pie pop pot |
+| 6 | L6 Nn (FP.K.U2L1) | nail nap nest net nose nut (6개 — 가장 적음, 이빨 10개는 단어를 다시 섞어 채운다) |
+| 7 | L7 Short i (FP.K.U2L2) | big fin fish hit inch ink lip pin sit tip |
+| 8 | L8 Cc (FP.K.U2L3) | cake can cap car cat comb cook cow cup cut |
+| 9 | L9 Ff (FP.K.U2L4) | fan fat feather fin fish fit foot fork |
+| 10 | L10 Dd (FP.K.U2L5) | dad desk dig dip dog doll door dry duck |
+- 규칙(lessons.py): 자음 레슨은 그 글자로 시작(sh·ch·th 등 이중자음, c 연음 제외), 짧은 모음 레슨은 그 모음으로 시작하거나 c-a-t처럼
+  가운데 짧은 모음. 이름·기능어(my, in, it …)·같은 단어의 복수형은 뺀다. 카드의 굵은 글자 = 첫 글자, 모음 레슨은 그 모음(C**a**t).
+- 카드 그림 = 팩 그림을 기존 카드와 같은 방식으로 맞춤(`tools/rep_cards.py`의 `cut_white` + `fit_card`, 512×539 WebP) → `tools/card_boxes.py`.
+  같은 단어는 여러 팩에서도 같은 그림(cat L2·L8 등). 레벨에서 빠진 단어의 카드는 지운다.
+- 단어 음성·음가 = 각 레슨 팩의 공식 녹음(`words/<w>.mp3`, `phonemes/<글자>.mp3`), `build_voice.py`가 다듬어 넣는다(레벨 2–10은 모노 96 kbps).
+- 기대 소리열(단어 확인용): `python3 tools/build_phonemes.py` → `js/phonemes.js`(서버 G2P). 기기 인식(whisper)의 같은 소리 표기는 `js/stt.js` `SAME`.
+- 다시 만들기: `uv run --with pillow --with numpy --with scipy python tools/build_words.py` → `build_phonemes.py` → `build_voice.py` → `card_boxes.py`.
+- 레슨 11 이후는 팩이 아직 없어 레벨이 아니다. 레벨 10의 마지막 단계에서 잘해도 레벨 10에 머문다(Next Level 없음).
+- QA 주소: `?lesson=N&step=K`(또는 `?level=N`) — 그 레슨·단계에서 바로 시작.
 
 ## 실행
 - `실행.command` 더블클릭 → http://127.0.0.1:5211/ (마이크는 http(s) 또는 파일에서 허용 필요)
@@ -164,8 +167,8 @@
 - 레퍼런스(사용자 Gemini 이미지)는 `design/*.png` — 용량 때문에 git 제외.
 
 ## 음성
-회사 TTS 소년 목소리(Qwen3 'aiden') = Magic Block과 같은 목소리. 레벨 단어는 lesson pack FP.K.U1L1에 있으면 pack 음성(레벨 1 18단어 + ten, doll), 아니면 Magic Block 음성, 없으면 Phonics Island의 같은 목소리 단어 음성을,
-레벨 음가는 공식 FPR K 녹음(Magic Block에서 다듬은 것, 없으면 Phonics Island에 있는 원본을 같은 방식으로 다듬음)을 쓴다. 공용 대사도 Magic Block에서 재사용.
+회사 TTS 소년 목소리(Qwen3 'aiden') = Magic Block과 같은 목소리. 레벨 단어와 음가는 레슨팩의 공식 녹음 — 레벨 1은 FP.K.U1L1,
+레벨 2–10은 각 레슨의 콘스텔라 팩(2026-12-08; 그 전에는 Magic Block·Phonics Island 음성). 공용 대사는 Magic Block에서 재사용.
 한국어(`k:`)는 매직블록의 한국어 공용 대사를 재사용한다(블럭이라고 말하는 great1만 뺌).
 게임 전용 새 대사(인사·규칙·덥석·레벨 업, 악어 튜터 설명 `tut1`–`tut8`)는 영어(`NEW`)·한국어(`NEW_KO`) 모두 **회사망에서** 아래로 생성:
 ```

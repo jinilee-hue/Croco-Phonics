@@ -297,7 +297,8 @@
     el.className = 'flyer';
     const cw = card.style.getPropertyValue('--cw');
     if (cw) el.style.setProperty('--cw', cw);
-    el.innerHTML = '<div class="fshadow"></div><div class="lift"><div class="flip"><div class="cback"><b>m</b></div></div></div>';
+    // the card's back shows the lesson's letter (m, a, s … — it was always m)
+    el.innerHTML = `<div class="fshadow"></div><div class="lift"><div class="flip"><div class="cback"><b>${LV().letter}</b></div></div></div>`;
     const shadow = el.firstChild, liftEl = el.lastChild, flip = liftEl.firstChild;
     flip.insertBefore(card, flip.firstChild);
     $('#cards').appendChild(el);
@@ -913,7 +914,7 @@
     // pressed it, safe teeth pressed, words said right / not, seconds
     const st = G.stat || { said: 0, missed: 0, jumped: 0, skipped: 0, lost: 0, t0: performance.now() };
     st.cards = G.got.map(g => g.length);
-    if (PP) PP.played(GAME_ID, { level: G.level + 1, step: G.step, winner: winner + 1, tie: winner < 0, cards1: st.cards[0], cards2: st.cards[1],
+    if (PP) PP.played(GAME_ID, { level: G.level + 1, lesson: LV().lesson, step: G.step, winner: winner + 1, tie: winner < 0, cards1: st.cards[0], cards2: st.cards[1],
       lost: st.lost, bitten: bitten + 1, teeth: G.pressed.size - 1, words: st.said,
       misses: st.missed, jumped: st.jumped, skipped: st.skipped, time: Math.round((performance.now() - st.t0) / 100) / 10 },
       { higher: ['teeth'] });
@@ -1580,10 +1581,12 @@
   applyPicks();
 
   applyLang();
-  // ?level=N: start at level N (QA, a class on lesson N); else the saved level (continue), never past the open ones
-  setLevel((parseInt(Q.get('level'), 10) || Math.min(progress().level || 1, unlockedTop())) - 1);
+  // ?level=N (or ?lesson=N): start at level N (QA, a class on lesson N); else the saved level (continue), never past the open ones
+  setLevel((parseInt(Q.get('level') || Q.get('lesson'), 10) || Math.min(progress().level || 1, unlockedTop())) - 1);
   const kept = load(STEP_KEY);                  // the step in that lesson (STEPS); one kept for another lesson starts over at ★
   if (kept && kept.lesson === G.level + 1) { G.step = Math.max(1, Math.min(STEPS.length, kept.step | 0)); G.poor = kept.poor | 0; levelText(); }
+  // ?step=K (QA, with ?lesson=N): that step of the lesson (STEPS, 1…3)
+  if (parseInt(Q.get('step'), 10)) { G.step = Math.max(1, Math.min(STEPS.length, parseInt(Q.get('step'), 10))); G.poor = 0; levelText(); }
   placeLevelPick();
 
   $('#start').addEventListener('click', () => {

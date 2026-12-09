@@ -141,6 +141,14 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 .start svg { width: .72em; height: .72em; fill: #fff; filter: drop-shadow(0 calc(var(--u) * .35) 0 rgba(185,75,15,.4)); }
 .start:active { transform: translateX(-50%) scale(.95); }
 @keyframes breathe { 50% { transform: translateX(-50%) scale(1.05); } }
+/* START = Eye Catch's START GAME art (user 2026-12-02: "croco 스타트 버튼도 Eye Catch에 있는거 같이"): as wide as the old
+   pill, a little lower (2.4u) so the taller art stays clear of the front teeth; a light sweeps across it like Eye Catch's */
+.start.start-img { bottom: calc(var(--u) * 2.4); width: calc(var(--u) * 35); aspect-ratio: 1052 / 368; padding: 0; gap: 0; background: none;
+  box-shadow: none; border-radius: 999px; overflow: hidden; }
+.start.start-img img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.start.start-img .shine { position: absolute; top: 10%; bottom: 14%; width: 14%; left: -25%; border-radius: 999px; transform: skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); mix-blend-mode: soft-light; animation: startShine 3.4s ease-in-out 1.4s infinite; }
+@keyframes startShine { 0%, 55% { left: -25%; } 85%, 100% { left: 112%; } }
 #app:not([data-screen="title"]) .title { opacity: 0; }
 #app:not([data-screen="title"]) .title .start { pointer-events: none; }
 /* the level START plays — the saved one when the page opens (continue) — left of START, its middle on START's
@@ -528,6 +536,9 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
 #app[data-screen="result"] .again { animation: againIn .6s cubic-bezier(.2,.9,.3,1.4) 1.1s both, breathe2 2.2s ease-in-out 2s infinite; }
 .again:active { transform: scale(.95); }
 @keyframes againIn { from { transform: translateY(14vh) scale(.6); opacity: 0; } }
+/* Play Again = a round icon button (user 2026-12-02: "이 버튼도 그냥 아이콘 원형버튼으로"): the same orange, the replay arrow only */
+.again.round { width: calc(var(--u) * 10.5); height: calc(var(--u) * 10.5); padding: 0; justify-content: center; border-radius: 50%; }
+.again.round svg { width: 56%; height: 56%; }
 /* Next Level (user: "다시하기가 있고 다음레벨로 넘어가는 버튼이 있어야"): croc green, right of Play Again; gone on the last level */
 .next { background: linear-gradient(#93e38c, #55c25d 55%, #37a64a); text-shadow: 0 calc(var(--u) * .35) 0 rgba(25,105,40,.45);
   box-shadow: inset 0 calc(var(--u) * -1) 0 rgba(30,120,45,.45), 0 calc(var(--u) * 1.4) calc(var(--u) * 2.4) rgba(40,150,60,.35); }
@@ -660,6 +671,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   /* START 64 px tall (round 2), 16 from the bottom (≥ 14 at its breathing's peak); the title croc a little smaller so the
      front teeth's letters stay clear of it (game.js FRAME.titlePhone) */
   .title .start { font-size: 30px; padding: 16px 32px 18px; gap: 9px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .title .start.start-img { width: 183px; padding: 0; gap: 0; }   /* Eye Catch's phone START: 183 × 64 */
   /* (≥ 12 px off the top at its bob's peak; 8 % smaller, so the croc's head under it stays clear of it) */
   .title .logo { top: calc(var(--u) * 4.2 + 2px + env(safe-area-inset-top)); width: min(40.5vw, calc(var(--u) * 46)); }
   .skip { right: calc(12px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); min-height: 42px; padding: 0 22px; font-size: 17px; }
@@ -699,6 +711,7 @@ button { font-family: inherit; border: 0; cursor: pointer; -webkit-tap-highlight
   /* as tall as fits between the bitten card (bottom .53 H + 24.6 u) + 8 px and the bottom margin: 53 px on iPhone 13,
      57 on Pixel 7 at rest */
   .again { font-size: 22px; padding: 0 24px 2px; height: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); }
+  .again.round { width: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); height: clamp(48px, calc(47vh - var(--u) * 24.6 - 24px), 64px); padding: 0; }
   /* CHARACTERS */
   .ch-panel { padding-top: calc(var(--u) * 8); padding-bottom: calc(var(--u) * 7); gap: calc(var(--u) * 3.4); }
   .ch-tab { height: 40px; font-size: 14px; gap: 6px; padding: 0 14px 0 5px; }

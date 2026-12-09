@@ -2,12 +2,15 @@
 
 One voice for the whole game = the company TTS boy voice Magic Block (Phonics-Jenga) uses (Qwen3 'aiden',
 cheerful 7-year-old boy) — the user picked it for Phonics Island; no device speechSynthesis (differs per device).
-- WORDS: every level's words (js/words.js, tools/build_words.py): Magic Block's clip when it has one (w_*), else
+- WORDS + LETTER SOUNDS (2026-12-08): the lesson packs' official recordings — Level 1 from FP.K.U1L1 (its 18 m-words +
+  /m/), Levels 2-10 from each lesson's Constella pack (phonics-kit lessons.py: words/<w>.mp3, phonemes/<letter>.mp3),
+  trimmed and levelled here. The fallbacks below (Magic Block, Phonics Island, the tutor voice) are for a word without one.
+- WORDS (fallback): every level's words (js/words.js, tools/build_words.py): Magic Block's clip when it has one (w_*), else
   Phonics Island's word clip (speaker 'learn', the same voice; trimmed and levelled here).
   A word with an official card but no clip anywhere (words.js needVoice) is read by the company TTS (same voice,
   Phonics Island's word-reading instruction W_INS) and cached; tools/build_words.py then takes it in (run it again,
   then this again).
-- LETTER SOUNDS: every level's official FPR K recording (s_*): Magic Block's trimmed take when it has one, else
+- LETTER SOUNDS (fallback): every level's official FPR K recording (s_*): Magic Block's trimmed take when it has one, else
   Phonics Island's copy of the FPR K file (public/fpr), trimmed and levelled here like Magic Block's.
 - REUSED from Phonics-Jenga public/voice (same engine, already read-back checked there): shared lines (turns, say it,
   wins…).
@@ -156,9 +159,30 @@ for k in REUSE_K:
 # else Phonics Island's (trimmed + levelled below) ─────────────────────────────────────────────────────────────────
 sys.path.insert(0, str(pathlib.Path.home() / 'Documents/Jini/2026/Phonics/phonics-kit/tools'))
 import lessonpack  # noqa: E402
+import lessons  # noqa: E402
 PACK = lessonpack.load(lessonpack.pack_dir('FP.K.U1L1'))
-pack_words = [w for w in WORDS if (PACK['words'].get(w) or {}).get('audio_src') == 'pack']
-pack_sounds = [L for L in SOUNDS if PACK['sound'] and PACK['sound']['text'] == L]
+# Level 1: the L1 pack's recordings, as before. Levels 2-10 (2026-12-08, user: "이미지 및 음가는 콘스텔라에서"): each
+# lesson's own Constella pack (phonics-kit lessons.py) — its official word recordings and phonemes/<letter>.mp3 (the 음가)
+SRC_W, SRC_S, L1_SRC = {}, {}, set()
+for lv in LEVELS:
+    if lv['lesson'] == 1:
+        for x in lv['words']:
+            e = PACK['words'].get(x['w']) or {}
+            if e.get('audio_src') == 'pack':
+                SRC_W.setdefault(x['w'], e['audio'])
+        if PACK['sound'] and PACK['sound']['text'] == lv['sound']:
+            SRC_S.setdefault(lv['sound'], PACK['sound']['audio'])
+        L1_SRC = set(SRC_W) | set(SRC_S)               # Level 1's clips: the stream copies they were (mono() below: not)
+        continue
+    LP = lessons.lesson(lv['lesson'])
+    by = {e['w'].lower(): e for e in LP['targets']}
+    for x in lv['words']:
+        if x['w'] in by:
+            SRC_W.setdefault(x['w'], by[x['w']]['audio'])
+    if LP['phoneme']:
+        SRC_S.setdefault(lv['sound'], LP['phoneme'])
+pack_words = [w for w in WORDS if w in SRC_W]
+pack_sounds = [L for L in SOUNDS if L in SRC_S]
 for w in WORDS:
     if w in pack_words:
         continue
@@ -236,6 +260,15 @@ def qwen(text, ins, dst, lang='en'):
             time.sleep(4 + 3 * attempt)
 
 
+def mono(src):
+    """Levels 2-10: the packs' MP3s are 256 kbps stereo — mono 96 kbps first (phonics-kit sync_pack.py's encoding, ~⅓ the
+    size; Level 1's clips stay the stream copies they were)"""
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix='croco_pack_')) / (pathlib.Path(src).stem + '.mp3')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k',
+                    '-map_metadata', '-1', str(tmp)], check=True)
+    return tmp
+
+
 def as_mp3(src):
     """trim() stream-copies: the pack's WAV takes (mirror, mitt, mushroom; streamed headers) go to an MP3 first"""
     if not str(src).lower().endswith('.wav'):
@@ -247,10 +280,10 @@ def as_mp3(src):
 
 for w in pack_words:                                     # the pack's MP3s and WAV takes, trimmed like the official files
     dst = OUT / f'w_{w}.mp3'
-    clips[f'w:{w}'] = [dst.name, *trim(as_mp3(PACK['words'][w]['audio']), dst, floor_db=-40)]
+    clips[f'w:{w}'] = [dst.name, *trim(as_mp3(SRC_W[w]) if w in L1_SRC else mono(SRC_W[w]), dst, floor_db=-40)]
 for L in pack_sounds:
     dst = OUT / f's_{L}.mp3'
-    clips[f's:{L}'] = [dst.name, *trim(PACK['sound']['audio'], dst, target_db=-18, floor_db=-40)]
+    clips[f's:{L}'] = [dst.name, *trim(as_mp3(SRC_S[L]) if L in L1_SRC else mono(SRC_S[L]), dst, target_db=-18, floor_db=-40)]
 print(f"lesson pack audio: {len(pack_words)} words ({', '.join(pack_words)}) + {pack_sounds}")
 for w in island_words:
     dst = OUT / f'w_{w}.mp3'

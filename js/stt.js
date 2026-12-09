@@ -60,7 +60,12 @@
     ink: ['inc'], pin: ['pins'], pit: ['pits'],
     cake: ['cakes'], comb: ['combs'], cook: ['cooks'], cow: ['cows'], cup: ['cups'],
     face: ['faces'], fire: ['fires'], fork: ['forks'], four: ['4', 'for'],
-    dog: ['dogs'], doll: ['dolls'], door: ['doors'], duck: ['ducks'] };
+    dog: ['dogs'], doll: ['dolls'], door: ['doors'], duck: ['ducks'],
+    // the Lesson 2-10 pack words added 2026-12-08 (plurals + true homophones; 'X' for ax is NOT taken: /eks/ misses the short a)
+    ax: ['axe', 'axes'], bat: ['bats'], cab: ['cabs'], can: ['cans'], jam: ['jams'], pan: ['pans'], saw: ['saws'], sip: ['sips'],
+    soap: ['soaps'], table: ['tables'], tiger: ['tigers'], toast: ['toasts'], tub: ['tubs'], pat: ['pats'], peach: ['peaches'],
+    fin: ['fins', 'finn'], hit: ['hits'], inch: ['inches'], lip: ['lips'], tip: ['tips'], car: ['cars'], cut: ['cuts'],
+    feather: ['feathers'], dad: ['dads'], desk: ['desks'] };
   // a compound may come back split ("Pop corn."): two words heard side by side count as one
   const said = (w, text) => {
     const ws = words(text), all = ws.concat(ws.slice(1).map((x, i) => ws[i] + x));
