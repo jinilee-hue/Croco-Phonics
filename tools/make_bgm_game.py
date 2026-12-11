@@ -1,5 +1,6 @@
 """Original GAME music for Croco Phonics: exciting AND tense (user: "악어게임 좀더 신나고 긴장감 넘치는 음악이랑 효과음
-없을까?"). The title keeps its sunny F-major loop (tools/make_bgm.py); START crossfades to this one.
+없을까?"). The title has its own loop — since 2026-11-22 a jungle groove (tools/make_bgm.py: D major / mixolydian,
+126 BPM, 30.5 s, phonics-kit bgm_engine; it replaced the steel-drum F-major one); START crossfades to this one.
 
 A cartoon "chase" loop for the crocodile-dentist moment: A minor, 150 BPM, 16 bars = 25.6 s. A ticking clock (woodblock
 tick-tock on every beat), a staccato bass ostinato with chromatic walk-ups into each phrase, a xylophone hook over
@@ -8,7 +9,7 @@ first half, off-beat brass stabs in bars 5–8 and 13–16, tom fills and a rise
 scary. Everything is synthesised here (no samples). The reverb tail is folded back onto the start: a seamless loop.
 → assets/audio/bgm_game.mp3 + js/bgm-game-data.js (window.CROCO_BGM_GAME, the same mp3 as base64 for file://)
 
-Run: /Users/jini/.hermes/bin/uv run --with numpy --with scipy python tools/make_bgm_game.py
+Run: /Users/jini/.local/bin/uv run --with numpy --with scipy python tools/make_bgm_game.py
 """
 import base64
 import json
@@ -281,7 +282,7 @@ outL[:tail] += L2[n:]; outR[:tail] += R2[n:]
 st = np.stack([outL, outR], 1)
 st /= np.abs(st).max()
 st = np.tanh(st * 1.6) / np.tanh(1.6)                      # gentle glue / limiting
-st *= 10 ** (-17 / 20) / np.sqrt((st ** 2).mean())          # −17 dBFS RMS, like the title loop (audio.js MUSIC_GAIN)
+st *= 10 ** (-17 / 20) / np.sqrt((st ** 2).mean())          # −17 dBFS RMS ≈ the title loop's −15.6 LUFS (both ≈ −16 LUFS as mp3)
 st *= min(1, 10 ** (-1 / 20) / np.abs(st).max())
 rms = 20 * np.log10(np.sqrt((st ** 2).mean())); peak = 20 * np.log10(np.abs(st).max())
 seam = float(np.abs(st[0] - st[-1]).max())

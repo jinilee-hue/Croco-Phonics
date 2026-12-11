@@ -1,4 +1,5 @@
-/* Croco Phonics — sound: pre-made voice clips (company TTS boy voice + the official FPR K /m/ recording),
+/* Croco Phonics — sound: pre-made voice clips (the phonics games' tutor voice via phonics-api TTS — English Ava shaped to
+ * the old 'aiden', Korean SunHi HD — and the lesson packs' official word and letter-sound recordings; tools/build_voice.py),
  * synthesized effects, two music loops (the title's tools/make_bgm.py, the game's tools/make_bgm_game.py) with a round's
  * tension (tempo + heartbeat), and a microphone "did they say it?" voice detector.
  * No device speechSynthesis (the user rejected it: the voice differs per device).
@@ -187,9 +188,10 @@
     }
   };
 
-  // ── music: two original loops, mastered alike (−17 dBFS RMS; MUSIC_GAIN puts them where the old live tune sat in the
-  //    mix, −23 dBFS at level 1, plus 1 dB): the title's sunny one (tools/make_bgm.py: steel drum, F major, 132 BPM;
-  //    user: "배경음악 좀더 신나는걸로") and the game's exciting-and-tense one (tools/make_bgm_game.py: a ticking clock,
+  // ── music: two original loops, mastered alike (≈ −16 LUFS: the title −15.6 LUFS, the game −17 dBFS RMS; MUSIC_GAIN
+  //    first put them where the old live tune sat in the mix, game.js BGM_LEVEL sets the level): the title's jungle groove
+  //    (tools/make_bgm.py since 2026-11-22: congas, kalimba, brass, D major, 126 BPM — it replaced the steel-drum F-major
+  //    loop) and the game's exciting-and-tense one (tools/make_bgm_game.py: a ticking clock,
   //    xylophone, A minor, 150 BPM; user: "악어게임 좀더 신나고 긴장감 넘치는 음악"). A.setTrack crossfades (the new one
   //    starts from its top). Ducked under voice, muted while listening. Played from base64 (js/bgm-data.js,
   //    js/bgm-game-data.js) so they also play when index.html is opened from disk.

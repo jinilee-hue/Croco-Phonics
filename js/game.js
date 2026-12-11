@@ -1,7 +1,8 @@
 /* Croco Phonics — game flow.
- * Two players take turns pressing the crocodile's teeth. One m-word (FPR K Unit 1 · Lesson 1) is the target shown at
- * the top; every tooth hides one Lesson 1 m-word. A safe tooth pops its picture card out: the game says the sound
- * /m/ and the word, the player says it (mic voice check), the card goes to the player and the turn passes.
+ * Two players take turns pressing the crocodile's teeth. Level N = FPR K Lesson N (1–10, setLevel): one of its words is
+ * the target shown at the top; every tooth hides one of its words. A safe tooth pops its picture card out: the game says
+ * the lesson's sound (/m/, /a/ …) and the word, the player says it (mic voice check), the card goes to the player and
+ * the turn passes.
  * The tooth that hides the target word makes the croc CHOMP — that player loses 2 cards and the round ends: the player
  * with more cards wins (the same number: a tie, both win).
  * Interaction beats follow the user's reference video (gemini_generated_video_46830cdd.mp4): card pops from the
@@ -238,7 +239,7 @@
   }
   const lvLabel = L => (L.letter.length > 1 ? cap(L.letter) : cap(L.letter) + L.letter);      // Mm, Aa … (Qu)
   /* each player's wins, level by level (user: "레벨별 누적 승리 표시도 플레이어한테 있어야하는거 아냐?"): beside the name
-     plate, a chip per level played — its letter, a crown, that player's wins there (the same levels for both players,
+     plate, a chip per level played — a crown and that player's wins there, no letter (the same levels for both players,
      the current one outlined). Kept for the visit; a reload starts over. */
   function renderWins(pop = []) {
     const lv = [...new Set([...Object.keys(G.wins).map(Number), G.level])].sort((a, b) => a - b);

@@ -1,24 +1,27 @@
-"""Voice clips for Croco Phonics → assets/voice/*.mp3 + js/voice.js
+"""Voice clips for Croco Phonics → assets/voice/*.mp3 + js/voice.js (+ js/voice-data.js, the same clips as base64)
 
-One voice for the whole game = the company TTS boy voice Magic Block (Phonics-Jenga) uses (Qwen3 'aiden',
-cheerful 7-year-old boy) — the user picked it for Phonics Island; no device speechSynthesis (differs per device).
+No device speechSynthesis (it differs per device). Where each clip comes from:
 - WORDS + LETTER SOUNDS (2026-12-08): the lesson packs' official recordings — Level 1 from FP.K.U1L1 (its 18 m-words +
   /m/), Levels 2-10 from each lesson's Constella pack (phonics-kit lessons.py: words/<w>.mp3, phonemes/<letter>.mp3),
-  trimmed and levelled here. The fallbacks below (Magic Block, Phonics Island, the tutor voice) are for a word without one.
-- WORDS (fallback): every level's words (js/words.js, tools/build_words.py): Magic Block's clip when it has one (w_*), else
-  Phonics Island's word clip (speaker 'learn', the same voice; trimmed and levelled here).
-  A word with an official card but no clip anywhere (words.js needVoice) is read by the company TTS (same voice,
-  Phonics Island's word-reading instruction W_INS) and cached; tools/build_words.py then takes it in (run it again,
-  then this again).
-- LETTER SOUNDS (fallback): every level's official FPR K recording (s_*): Magic Block's trimmed take when it has one, else
-  Phonics Island's copy of the FPR K file (public/fpr), trimmed and levelled here like Magic Block's.
-- REUSED from Phonics-Jenga public/voice (same engine, already read-back checked there): shared lines (turns, say it,
-  wins…).
-- KOREAN (EN | 한 in the game): Magic Block's Korean takes of the shared lines (k:*, same voice, language 'ko') are
-  reused too, except great1 (it says 블럭); NEW_KO are this game's Korean lines. audio.js plays 'k:x' for 't:x' in Korean.
-- NEW lines below (game-specific) are fetched from the company TTS (company network / VPN; TTS_BASE_URL + LLM_API_KEY
-  come from ~/.zshrc — never printed). If the server can't be reached, the new lines are skipped and the game plays
-  without them (it checks CROCO_VOICE.clips before playing).
+  trimmed and levelled here. Every level word and letter sound has one now; the fallbacks below are for a word without.
+- WORDS (fallback): Magic Block's clip when it has one (w_*), else the tutor voice below (phonics-api engine). With
+  `--engine qwen`: Phonics Island's word clip (speaker 'learn', the old 'aiden'), else a company-TTS take (W_INS, cached).
+  words.js needVoice (words still waiting for a take; empty since the packs) are read the same way.
+- LETTER SOUNDS (fallback): Magic Block's trimmed take of the official FPR K recording (s_*), else Phonics Island's copy
+  of the FPR K file (public/fpr), trimmed and levelled here like Magic Block's.
+- REUSED from Phonics-Jenga public/voice (Magic Block, the same tutor voice, already read back there): the shared lines
+  (turns, say it, praise, wins … REUSE_T) and their Korean takes (k:*, REUSE_K), except Korean great1 (it says 블럭).
+  audio.js plays 'k:x' for 't:x' in Korean.
+- NEW / NEW_KO (this game's own lines) — default engine `phonics-api` (2026-11-20, the one tutor voice of the phonics
+  games; phonics-kit tts_voice.tutor): English = Azure en-US-AvaMultilingualNeural shaped to the old 'aiden' (pitch ×1.109,
+  speed ×1.035); Korean = ko-KR-SunHi:DragonHDLatestNeural +5 % via SSML (2026-12-02, the user's pick). Every take is read
+  back with whisper (phonics-kit tutor_takes.py, small.en / small) and retaken with another wording of the same words until
+  it is heard as written; one never heard right keeps its first take and is printed (check by ear). The bubble text stays;
+  only what the voice reads may differ (KO_READ). The phonics-api key is read by phonics-kit papi.py — never printed.
+  `--engine qwen` = the old company TTS 'aiden' (Qwen3, cheerful 7-year-old boy; company network / VPN, TTS_BASE_URL +
+  LLM_API_KEY from ~/.zshrc via zsh -ic — never printed; W_INS / T_INS / TAKE_OF / TEXT_OF and the voice_qwen cache are
+  for it). If that server can't be reached, the new lines are skipped and the game plays without them (it checks
+  CROCO_VOICE.clips before playing).
 
 Clip trims: lead-in, loudness and length are applied at playback from js/voice.js: {key: [file, start s, gain, dur s]}.
 Run: /Users/jini/.local/bin/uv run --with numpy python tools/build_voice.py   (old voice: zsh -ic '… --engine qwen')
@@ -46,17 +49,18 @@ QWEN_URL, QWEN_KEY = os.environ.get('TTS_BASE_URL', '').rstrip('/'), os.environ.
 QWEN_VOICE = 'aiden'
 # 2026-11-20 (user: "Ava Multilingual · aiden 높이·빠르기 이걸로 통일"): default engine phonics-api — this game's own lines and
 # every word without an official / pack / Magic Block clip in the one tutor voice (phonics-kit tts_voice.tutor + tutor_takes);
-# Phonics Island's word clips were the old 'aiden' too, so they are read again. `--engine qwen` = the old company TTS.
+# Phonics Island's word clips were the old 'aiden' too, so they are read again. Korean lines: SunHi HD since 2026-12-02
+# (tts_voice.tutor). `--engine qwen` = the old company TTS.
 ENGINE = sys.argv[sys.argv.index('--engine') + 1] if '--engine' in sys.argv else 'phonics-api'
-# words: Phonics Island's 'learn' instruction first (its word clips, most of the levels' words, were read with it)
+# (--engine qwen) words: Phonics Island's 'learn' instruction first (its word clips, most of the levels' words, were read with it)
 W_INS = ['Speak like a cheerful 7-year-old boy, slowly and very clearly, for a child learning English sounds.',
          'Say this one English word once, like a cheerful 7-year-old boy, slowly and very clearly.',
          'Like a cheerful 7-year-old boy, read the word once, clearly, for a phonics lesson.']
-# takes picked by the read-back check (Whisper medium + voiced segments; scratch pick_takes.py): key → instruction variant.
+# (--engine qwen) takes picked by the read-back check (Whisper medium + voiced segments; scratch pick_takes.py): key → instruction variant.
 # The company TTS reads the same input the same way every time, so a different take needs a different instruction.
 #   k:chomp 0 put a laugh ("하하") in the middle; t:tut7 0 sounded like "Jump"; k:tut6 0 ended "…단어요"; w:sip 0 "zip"/"dip"
 TAKE_OF = {'k:chomp': 2, 'k:tut6': 2, 'w:sip': 1}
-# a different input for the TTS where the word as written comes out wrong (key → text it reads; scratch pick_word.py):
+# (--engine qwen) a different input for the TTS where the word as written comes out wrong (key → text it reads; scratch pick_word.py):
 #   pit → "cut" / "P-P-P…", paint → "pink", sip → a second sound after the word
 TEXT_OF = {'w:pit': 'Pit.', 'w:paint': 'Paint', 'w:sip': 'Sip'}
 # Korean lines the voice reads a little differently from the bubble (2026-12-02, the SunHi HD voice): '함정 단어야!' was heard
@@ -80,7 +84,8 @@ NEW = {
     'rule': 'Watch out for this word!',
     'chomp': 'Chomp! The croc got you!',
     'levelup': "Level up! Let's learn a new sound!",
-    # the croc tutor's explanation (first game only; game.js TUT has the same texts for its bubbles)
+    # the croc tutor's explanation (on the title as the page opens; game.js TUT has the same texts for its bubble, hidden
+    # since 2026-12-02 and kept for screen readers)
     'tut1': "Hi, friends! I'm Croco!",
     'tut2': 'This is the trap word.',
     'tut3': "Don't press the tooth with this word!",
@@ -97,7 +102,7 @@ NEW = {
     'trap2': 'Watch out! Two trap teeth!',
     'trap3': 'Watch out! Three trap teeth!',
 }
-# Korean lines (the bubble text = what the voice reads; game.js TUT.ko holds the same tut* texts)
+# Korean lines (the bubble text = what the voice reads, but for KO_READ; game.js TUT.ko holds the same tut* texts)
 NEW_KO = {
     'hello': '안녕, 친구들! 크로코 파닉스에 온 걸 환영해!',
     'rule': '이 단어를 조심해!',
@@ -156,7 +161,7 @@ for k in REUSE_K:
     lines_ko[k] = jv['lines_ko'][k]
 
 # ── level words and letter sounds: the lesson pack's audio (phonics-kit rule 2026-11-19), else Magic Block's clips,
-# else Phonics Island's (trimmed + levelled below) ─────────────────────────────────────────────────────────────────
+# else Phonics Island's (letter sounds; words only with --engine qwen — else the tutor voice), trimmed + levelled below ──
 sys.path.insert(0, str(pathlib.Path.home() / 'Documents/Jini/2026/Phonics/phonics-kit/tools'))
 import lessonpack  # noqa: E402
 import lessons  # noqa: E402
@@ -200,7 +205,7 @@ for L in SOUNDS:
     else:
         island_sounds.append(L)
 
-# ── new lines: company TTS ───────────────────────────────────────────────────────────────────────────────
+# ── trim + level (every clip); the company TTS (--engine qwen) ─────────────────────────────────────────────
 LEAD, TAIL = .10, .25
 FR = int(SR * .01)
 
@@ -296,7 +301,8 @@ print(f'{len(WORDS)} words ({len(island_words)} from Phonics Island) · letter s
 CACHE.mkdir(parents=True, exist_ok=True)
 missing = []
 take = int(os.environ.get('TAKE', '0'))
-# words: the level words that only have a company-TTS take, and the ones still waiting for one (needVoice)
+# words: the level words that only have a TTS take (the tutor voice, or the company TTS with --engine qwen), and the ones
+# still waiting for one (needVoice)
 def take_file(pre, k, text, lang, variants, base=0):
     """the cache file, instruction and input text of a clip's chosen take (TAKE_OF, TEXT_OF)"""
     ins = variants[(base + TAKE_OF.get(f'{pre}:{k}', 0)) % len(variants)]
